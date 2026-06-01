@@ -4,10 +4,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import com.example.employeemanagement.dto.EmployeePatchDto;
 import com.example.employeemanagement.dto.EmployeeRequestDto;
 import com.example.employeemanagement.dto.EmployeeResponseDto;
+import com.example.employeemanagement.dto.OrderDto;
 import com.example.employeemanagement.entity.Employee;
 import com.example.employeemanagement.exception.DuplicateResourceException;
 import com.example.employeemanagement.exception.ResourceNotFoundException;
@@ -16,13 +18,17 @@ import com.example.employeemanagement.repository.EmployeeRepository;
 import com.example.employeemanagement.service.EmployeeService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class EmployeeServiceImpl implements EmployeeService {
 	
 	   
        private final EmployeeRepository employeeRepository;
+       
+       private final RestTemplate restTemplate;
        
        
        //gett all employees
@@ -37,7 +43,30 @@ public class EmployeeServiceImpl implements EmployeeService {
 				  .collect(Collectors.toList());
 	   }
        
-       
+       //Get Employee By id 
+       @Override
+       public EmployeeResponseDto getEmployeeById(Long id) {
+    	   		   //fetch employee by id from database
+    	   		   //if not found throw exception
+    	   		   //convert to response dto
+    	   		   //return response dto
+    	   
+    	   log.info("Calling Order Service API ");
+    	   
+    	   String url = "http://localhost:8081/api/orders";
+    	   
+    	   OrderDto[] orders = restTemplate.getForObject(url, 
+    			   OrderDto[].class
+    			   );
+    	   
+    	   log.info("Orders fetched successfully: {}", orders.length);
+    	   
+    	   Employee employee = employeeRepository.findById(id)
+    			   				   .orElseThrow(() -> new ResourceNotFoundException("Employee with id " + id + " not found"));
+    	   
+    	   return EmployeeMapper.toDto(employee);
+    	   
+       }
        //create employee
        
        @Override

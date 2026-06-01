@@ -35,6 +35,13 @@ public class EmployeeController {
 		return ResponseEntity.ok(employeeService.getAllEmployees());
 	}
 	
+	//Get Employee by id
+	@GetMapping("/{id}")
+	public ResponseEntity<EmployeeResponseDto> getEmployeeById(@PathVariable Long id) {
+		
+		return ResponseEntity.ok(employeeService.getEmployeeById(id));
+	}
+	
 	
 	//Create 
 	@PostMapping
