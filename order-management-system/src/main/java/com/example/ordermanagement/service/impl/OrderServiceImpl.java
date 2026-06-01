@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
+import com.example.ordermanagement.dto.EmployeeDto;
 import com.example.ordermanagement.dto.OrderRequestDto;
 import com.example.ordermanagement.dto.OrderResponseDto;
 import com.example.ordermanagement.entity.Order;
@@ -24,6 +27,8 @@ public class OrderServiceImpl implements OrderService {
 	
 	private final OrderMapper orderMapper;
 	
+	private final RestTemplate restTemplate;
+	
 	
 	//To get all orders
 	public List<OrderResponseDto> getAllOrders() {
@@ -35,11 +40,38 @@ public class OrderServiceImpl implements OrderService {
 	}
 	
 	//create a new order
+	@Override
 	public OrderResponseDto createOrder(OrderRequestDto orderRequestDto) {
-		log.info("Creating a new order for product: {}", orderRequestDto.getProductName());
-		Order order = orderMapper.toEntity(orderRequestDto);
-		Order savedOrder = orderRepository.save(order);
-		return orderMapper.toResponseDto(savedOrder);
+		
+		log.info("calling Employee Service API");
+	 
+	    String url = "http://localhost:8080/api/employees/2";
+	    
+	    try {
+	    EmployeeDto employee = restTemplate.getForObject(
+	            url,
+	            EmployeeDto.class
+	    );
+	 
+	    log.info("Employee fetched successfully: {}",
+            employee.getFirstName());
+	    }catch (RestClientException e) {
+	        log.error("Employee Service unavailable :{} ", e.getMessage());
+	        }
+	    
+    //     log.info("Employee Response:{} ", employee);
+	 
+	    log.info("Creating a new order for product: {}",
+	            orderRequestDto.getProductName());
+	 
+	    Order order = orderMapper.toEntity(orderRequestDto);
+	 
+	    Order savedOrder = orderRepository.save(order);
+	    
+	    log.info("Order created successfully with id: {}",
+	            savedOrder.getId());
+	 
+	    return orderMapper.toResponseDto(savedOrder);
 	}
 	
 	

@@ -18,12 +18,19 @@ import com.example.ordermanagement.dto.OrderRequestDto;
 import com.example.ordermanagement.dto.OrderResponseDto;
 import com.example.ordermanagement.service.OrderService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
+
+@Tag( 
+		name = "Order Management APIs",
+		description = "APIs for managing orders, including creating, retrieving, updating, and deleting orders."
+		)
 public class OrderController {
       
 	   private final OrderService orderService;
@@ -36,6 +43,8 @@ public class OrderController {
 	   
 	   //Create a new order
 	   @PostMapping
+	   
+	   @Operation(summary = "Create a new order")
 	   public ResponseEntity<@Valid OrderRequestDto> createOrder(@Valid @RequestBody OrderRequestDto dto) {
 		   OrderResponseDto createdOrder = orderService.createOrder(dto);
 		   return  ResponseEntity.status( HttpStatus.CREATED).body(dto);
